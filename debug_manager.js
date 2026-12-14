@@ -16,6 +16,10 @@
             this.logs = [];
             this.maxLogs = 100;
 
+            // 时间戳缓存：同一秒内的日志复用同一次 toLocaleTimeString 结果
+            this._timestampSecond = null;
+            this._timestampText = '';
+
             // 保存原始 console 方法
             this.originalConsole = {
                 log: console.log.bind(console),
@@ -166,22 +170,37 @@
         }
 
         /**
+         * 将单个日志参数转为字符串（对象保持原有的格式化输出）
+         * @param {any} arg
+         * @returns {string}
+         */
+        _formatLogArg(arg) {
+            if (typeof arg === 'object') {
+                try {
+                    return JSON.stringify(arg, null, 2);
+                } catch (e) {
+                    return String(arg);
+                }
+            }
+            return String(arg);
+        }
+
+        /**
          * 添加日志到存储数组
          * @param {string} type - 日志类型 (info, warn, error)
          * @param {Array} args - 日志参数
          */
         addLog(type, args) {
-            const timestamp = new Date().toLocaleTimeString('zh-CN', { hour12: false });
-            const message = args.map(arg => {
-                if (typeof arg === 'object') {
-                    try {
-                        return JSON.stringify(arg, null, 2);
-                    } catch (e) {
-                        return String(arg);
-                    }
-                }
-                return String(arg);
-            }).join(' ');
+            const now = Date.now();
+            const second = Math.floor(now / 1000);
+            if (second !== this._timestampSecond) {
+                this._timestampSecond = second;
+                this._timestampText = new Date(now).toLocaleTimeString('zh-CN', { hour12: false });
+            }
+            const timestamp = this._timestampText;
+            const message = args.length === 1
+                ? this._formatLogArg(args[0])
+                : args.map(arg => this._formatLogArg(arg)).join(' ');
 
             // 保存完整日志，截断逻辑移到展示层
             this.logs.push({ type, timestamp, message });

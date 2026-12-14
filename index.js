@@ -14374,16 +14374,6 @@ updateRow(1, 0, {4: "王五销毁了图纸..."})
                 // 监听AI消息生成完成事件（用于解析Memory标签）
                 x.eventSource.on(x.event_types.CHARACTER_MESSAGE_RENDERED, function (id) { omsg(id); });
 
-                // 🆕 监听AI消息生成完成事件（用于自动隐藏楼层）
-                // 🔥 防抖机制：避免短时间内重复触发
-                let hideDebounceTimer = null;
-                let isHiding = false; // 全局锁
-
-                x.eventSource.on(x.event_types.CHARACTER_MESSAGE_RENDERED, async function () {
-                    // ⚠️ 已移除自动隐藏逻辑 - 现在在发送前（fetch拦截时）执行无感隐藏
-                    // 避免重复执行和延迟问题
-                });
-
                 // 监听对话切换事件（用于刷新数据和UI）
                 x.eventSource.on(x.event_types.CHAT_CHANGED, function () { ochat(); });
 
